@@ -7,6 +7,7 @@ MIDIファイルは音楽情報をデジタル形式で保存するための標�
 
 import numpy as np
 
+
 def read_variable_length_data(data, offset):
     """この関数は、MIDIファイル内で頻繁に使用される可変長データを読み取るためのものです。
     MIDIファイルでは、時間差（デルタタイム）などの値が可変長の形式でエンコードされており、
@@ -37,21 +38,21 @@ def decode(file_name):
     file.close
 
     offset = 0
-    offset += 4 # MThd
-    offset += 4 # data size
+    offset += 4  # MThd
+    offset += 4  # data size
 
     format_type = (data[8] << 8) + data[11]
     number_of_track = (data[10] << 8) + data[11]
     division = (data[12] << 8) + data[13]
     offset += 6
 
-    note = np.zeros((256, 3), dtype = int)
-    score = np.empty(0, dtype = int)
+    note = np.zeros((256, 3), dtype=int)
+    score = np.empty(0, dtype=int)
     end_of_track = 0
     i = 0
 
     for j in range(number_of_track):
-        offset += 4 # MTrk
+        offset += 4  # MTrk
 
         MTrk_size = 0
         for n in range(4):
@@ -67,37 +68,37 @@ def decode(file_name):
             offset += n
             time += delta_time
 
-            if data[offset] == 0xFF: # meta event
+            if data[offset] == 0xFF:  # meta event
                 type = 16
                 offset += 1
-            elif data[offset] >= 0xF0: # system exclusive message
+            elif data[offset] >= 0xF0:  # system exclusive message
                 type = 15
                 offset += 1
-            elif data[offset] >= 0xE0: # pitch bend
+            elif data[offset] >= 0xE0:  # pitch bend
                 type = 14
                 channel = data[offset] & 0x0F
                 offset += 1
-            elif data[offset] >= 0xD0: # channel pressure
+            elif data[offset] >= 0xD0:  # channel pressure
                 type = 13
                 channel = data[offset] & 0x0F
                 offset += 1
-            elif data[offset] >= 0xC0: # program change
+            elif data[offset] >= 0xC0:  # program change
                 type = 12
                 channel = data[offset] & 0x0F
                 offset += 1
-            elif data[offset] >= 0xB0: # control change
+            elif data[offset] >= 0xB0:  # control change
                 type = 11
                 channel = data[offset] & 0x0F
                 offset += 1
-            elif data[offset] >= 0xA0: # polyphonic key pressure
+            elif data[offset] >= 0xA0:  # polyphonic key pressure
                 type = 10
                 channel = data[offset] & 0xF0
                 offset += 1
-            elif data[offset] >= 0x90: # note on
+            elif data[offset] >= 0x90:  # note on
                 type = 9
                 channel = data[offset] & 0xF0
                 offset += 1
-            elif data[offset] >= 0x80: # note off
+            elif data[offset] >= 0x80:  # note off
                 type = 8
                 channel = data[offset] & 0xF0
                 offset += 1
@@ -106,13 +107,11 @@ def decode(file_name):
                     tempo = 0
                     for n in range(3):
                         tempo = (tempo << 8) + data[offset + 2 + n]
-
                     offset += 5
 
                 elif data[offset] == 0x2F and data[offset + 1] == 0x00:
                     if time > end_of_track:
                         end_of_track = time
-
                     offset += 2
 
                 else:
@@ -146,11 +145,11 @@ def decode(file_name):
                         if note[m, 1] == note_number:
                             break
 
-                    score = np.append(score, j) # track
-                    score = np.append(score, note[m, 0]) # onset
-                    score = np.append(score, note[m, 1]) # note_number
-                    score = np.append(score, note[m, 2]) # velocity
-                    score = np.append(score, time - note[m, 0]) # gate
+                    score = np.append(score, j)  # track
+                    score = np.append(score, note[m, 0])  # onset
+                    score = np.append(score, note[m, 1])  # note_number
+                    score = np.append(score, note[m, 2])  # velocity
+                    score = np.append(score, time - note[m, 0])  # gate
                     i += 1
 
                     note[m, 0] = 0
